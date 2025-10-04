@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام التداول الفوري - توصيات ذكية لإدارة المخاطر</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- مؤشر التحميل العام -->
+    <div id="globalLoading" class="global-loading hidden">
+        <div class="spinner-large"></div>
+        <p>جاري تحميل التطبيق...</p>
+    </div>
+
+    <!-- حالة الاتصال -->
+    <div id="connectionStatus" class="connection-status hidden">
+        <span>🔴 غير متصل بـ Binance</span>
+    </div>
+
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1>🚀 نظام التداول الفوري</h1>
+                <p>توصيات ذكية بناءً على التحليل الفني مع إدارة متقدمة للمخاطر</p>
+                <div class="market-status">
+                    <span id="marketStatus">🟢 جاري التحميل...</span>
+                    <span id="lastUpdate">⏰ آخر تحديث: --:--:--</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <!-- قسم الإعدادات السريعة -->
+        <section class="card quick-settings">
+            <h2 class="card-title">⚙️ الإعدادات السريعة</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tradingPair">📊 زوج التداول</label>
+                    <select id="tradingPair">
+                        <option value="">-- اختر زوج التداول --</option>
+                        <!-- سيتم تعبئتها بالبرنامج -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="timeframeHTF">📈 الاتجاه العام</label>
+                    <select id="timeframeHTF">
+                        <option value="1d">يومي (1D)</option>
+                        <option value="12h">12 ساعة (12H)</option>
+                        <option value="8h">8 ساعات (8H)</option>
+                        <option value="4h">4 ساعات (4H)</option>
+                        <option value="2h">2 ساعة (2H)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="timeframeLTF">🎯 الدخول الفوري</label>
+                    <select id="timeframeLTF">
+                        <option value="1h">ساعة (1H)</option>
+                        <option value="30m">30 دقيقة (30M)</option>
+                        <option value="15m">15 دقيقة (15M)</option>
+                        <option value="5m">5 دقائق (5M)</option>
+                        <option value="3m">3 دقائق (3M)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tradingStyle">🎭 نمط التداول</label>
+                    <select id="tradingStyle">
+                        <option value="conservative">🛡️ محافظ</option>
+                        <option value="moderate">⚖️ متوسط</option>
+                        <option value="aggressive">⚡ عدواني</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button id="analyzeBtn" class="btn-primary">
+                    <span class="btn-text">🔄 تحليل السوق الآن</span>
+                    <span class="btn-loader hidden">🔄 جاري التحليل...</span>
+                </button>
+                <button id="autoUpdate" class="btn-secondary">🔄 تفعيل التحديث التلقائي</button>
+                <button id="clearCache" class="btn-secondary">🧹 تنظيف الذاكرة</button>
+            </div>
+            
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>جاري تحليل بيانات السوق من Binance...</p>
+                <p class="loading-details" id="loadingDetails"></p>
+            </div>
+        </section>
+        
+        <!-- قسم النتائج -->
+        <section id="resultsSection" class="hidden">
+            <!-- لوحة التوصية الرئيسية -->
+            <div id="recommendation" class="recommendation hidden">
+                <!-- سيتم ملؤها بالتوصية -->
+            </div>
+
+            <!-- نظرة سريعة على السوق -->
+            <div class="card market-overview">
+                <h2 class="card-title">📊 نظرة سريعة على السوق</h2>
+                <div class="market-grid">
+                    <div class="market-item">
+                        <span class="market-label">💰 السعر الحالي</span>
+                        <span id="marketPrice" class="market-value">--</span>
+                    </div>
+                    <div class="market-item">
+                        <span class="market-label">📈 التغير 24h</span>
+                        <span id="marketChange" class="market-value">--</span>
+                    </div>
+                    <div class="market-item">
+                        <span class="market-label">💎 الحجم 24h</span>
+                        <span id="marketVolume" class="market-value">--</span>
+                    </div>
+                    <div class="market-item">
+                        <span class="market-label">🎯 الإطار الزمني</span>
+                        <span id="currentTimeframe" class="market-value">--</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- تحليل الاتجاه العام -->
+            <div class="card">
+                <h2 class="card-title">📈 تحليل الاتجاه العام (<span id="htfLabel">--</span>)</h2>
+                <div class="chart-container">
+                    <canvas id="htfChart"></canvas>
+                </div>
+                <div id="htfIndicators" class="indicators-container">
+                    <div class="loading-indicator">
+                        <div class="small-spinner"></div>
+                        <span>جاري تحليل الاتجاه العام...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- تحليل نقاط الدخول -->
+            <div class="card">
+                <h2 class="card-title">🎯 تحليل نقاط الدخول (<span id="ltfLabel">--</span>)</h2>
+                <div class="chart-container">
+                    <canvas id="ltfChart"></canvas>
+                </div>
+                <div id="ltfIndicators" class="indicators-container">
+                    <div class="loading-indicator">
+                        <div class="small-spinner"></div>
+                        <span>جاري تحليل نقاط الدخول...</span>
+                    </div>
+                </div>
+            </div>
+            <!-- أضف هذا بعد قسم تحليل نقاط الدخول -->
+<div class="card">
+    <h2 class="card-title">🎯 مستويات الدعم والمقاومة المتوقعة</h2>
+    <div id="srAnalysis" class="sr-analysis-container">
+        <div class="sr-placeholder">
+            <p>📊 سيتم عرض مستويات الدعم والمقاومة هنا بعد تحليل السوق</p>
+            <p class="placeholder-hint">سيتم اكتشاف المستويات الرئيسية بناءً على تحليل القمم والقيعان التاريخية</p>
+        </div>
+    </div>
+</div>
+            <!-- إدارة المخاطر المتقدمة -->
+            <div class="card risk-management">
+                <h2 class="card-title">🛡️ إدارة المخاطر المتقدمة</h2>
+                
+                <div class="risk-controls">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="capital">💰 رأس المال (USDT)</label>
+                            <input type="number" id="capital" value="1000" min="10" step="10" placeholder="أدخل رأس المال">
+                            <small class="input-hint">الحد الأدنى: 10 USDT</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="riskPercentage">⚖️ المخاطرة (%)</label>
+                            <input type="number" id="riskPercentage" value="2" min="0.5" max="10" step="0.5" placeholder="نسبة المخاطرة">
+                            <small class="input-hint">مسموح من 0.5% إلى 10%</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="entryPrice">🎯 سعر الدخول</label>
+                            <input type="number" id="entryPrice" placeholder="سيتم تعبئته تلقائياً" step="0.00000001">
+                            <small class="input-hint">سيتم تعبئته بعد التحليل</small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="stopLoss">📉 وقف الخسارة (%)</label>
+                            <input type="number" id="stopLoss" value="2" min="0.5" max="10" step="0.1" placeholder="نسبة وقف الخسارة">
+                            <small class="input-hint">مسموح من 0.5% إلى 10%</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="takeProfit">📈 هدف الربح (%)</label>
+                            <input type="number" id="takeProfit" value="4" min="1" max="20" step="0.1" placeholder="نسبة هدف الربح">
+                            <small class="input-hint">مسموح من 1% إلى 20%</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="leverage">⚡ الرافعة المالية</label>
+                            <select id="leverage">
+                                <option value="1">1x (بدون رافعة)</option>
+                                <option value="3">3x</option>
+                                <option value="5">5x</option>
+                                <option value="10">10x</option>
+                                <option value="20">20x (عالية المخاطرة)</option>
+                            </select>
+                            <small class="input-hint">اختر بحذر شديد</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="riskCalculation" class="risk-calculation">
+                    <div class="risk-placeholder">
+                        <p>📊 سيتم عرض حسابات المخاطرة هنا بعد تحليل السوق</p>
+                        <p class="placeholder-hint">اضغط على "تحليل السوق الآن" لبدء التحليل</p>
+                    </div>
+                </div>
+                
+                <div class="trade-actions">
+                    <button id="executeTrade" class="btn-success" disabled>📊 فتح الصفقة يدوياً</button>
+                    <button id="saveTemplate" class="btn-secondary">💾 حفظ القالب</button>
+                    <button id="resetForm" class="btn-secondary">🔄 إعادة تعيين</button>
+                </div>
+            </div>
+
+            <!-- سجل التداول -->
+            <div class="card trade-history">
+                <h2 class="card-title">📋 سجل التوصيات</h2>
+                <div id="tradeHistory" class="history-list">
+                    <div class="empty-state">
+                        <p>📝 لم يتم إجراء أي تحليلات بعد</p>
+                        <p class="empty-hint">سيظهر سجل التوصيات هنا بعد إجراء التحليلات</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- التعليمات والإرشادات -->
+        <section class="card instructions">
+            <h2 class="card-title">📖 تعليمات الاستخدام</h2>
+            <div class="instructions-content">
+                <div class="instruction-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>اختيار زوج التداول والإطار الزمني</h3>
+                        <p>اختر الزوج المطلوب من القائمة، ثم حدد الإطار الزمني للاتجاه العام (HTF) والإطار الزمني للدخول الفوري (LTF)</p>
+                    </div>
+                </div>
+                <div class="instruction-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>انتظار التحليل الفني</h3>
+                        <p>اضغط على "تحليل السوق الآن" وسيعمل النظام على تحليل البيانات من Binance وعرض النتائج</p>
+                    </div>
+                </div>
+                <div class="instruction-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>ضبط إدارة المخاطر</h3>
+                        <p>اضبط رأس المال ونسبة المخاطرة وفقاً لاستراتيجيتك. النظام سيحسب تلقائياً حجم المركز المناسب</p>
+                    </div>
+                </div>
+                <div class="instruction-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>تنفيذ الصفقة يدوياً</h3>
+                        <p>استخدم البيانات المعروضة لفتح الصفقة في منصة Binance وفقاً للتعليمات المقدمة</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quick-tips">
+                <h3>💡 نصائح سريعة</h3>
+                <ul>
+                    <li>✅ دائماً ابدأ برأس مال صغير وتعلم أولاً</li>
+                    <li>✅ استخدم وقف الخسارة دائماً لحماية رأس مالك</li>
+                    <li>✅ لا تخاطر بأكثر من 2% من رأس مالك في صفقة واحدة</li>
+                    <li>✅ تأكد من فهمك للمخاطر قبل التداول بالرافعة المالية</li>
+                    <li>✅ هذه الأداة للمساعدة فقط - القرار النهائي لك</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-warning">
+                    <p>🚨 <strong>تحذير المخاطرة:</strong> التداول محفوف بالمخاطر وقد يؤدي إلى خسارة كامل رأس المال. هذه الأداة لأغراض تعليمية فقط وليست نصيحة مالية.</p>
+                </div>
+                <div class="footer-info">
+                    <p>📊 بيانات السوق مقدمة من Binance API | ⚡ مصمم للتداول الفوري | 🛡️ نظام إدارة مخاطر متقدم</p>
+                </div>
+                <div class="footer-links">
+                    <span>الإصدار 2.1.0</span>
+                    <span>•</span>
+                    <a href="#" class="footer-link">دليل الاستخدام</a>
+                    <span>•</span>
+                    <a href="#" class="footer-link">الإبلاغ عن مشكلة</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- نموذج حفظ القالب -->
+    <div id="templateModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>💾 حفظ قالب الإعدادات</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="templateName">اسم القالب</label>
+                    <input type="text" id="templateName" placeholder="أدخل اسم للقالب">
+                </div>
+                <div class="form-group">
+                    <label for="templateDescription">وصف القالب (اختياري)</label>
+                    <textarea id="templateDescription" placeholder="وصف مختصر للقالب"></textarea>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="saveTemplateConfirm" class="btn-primary">💾 حفظ</button>
+                <button id="cancelTemplate" class="btn-secondary">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الإشعارات -->
+    <div id="notificationsContainer"></div>
+    
+    <script src="data.js"></script>
+    <script src="indicators.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
